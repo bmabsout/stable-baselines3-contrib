@@ -3,7 +3,7 @@ import pytest
 from stable_baselines3.common.env_util import make_vec_env
 from stable_baselines3.common.vec_env import VecNormalize
 
-from sb3_contrib import ARS, QRDQN, TQC, TRPO, CrossQ, MaskablePPO
+from sb3_contrib import ARS, CAPSPPO, CAPSSAC, QRDQN, TQC, TRPO, CrossQ, MaskablePPO
 from sb3_contrib.common.envs import InvalidActionEnvDiscrete
 from sb3_contrib.common.vec_env import AsyncEval
 
@@ -59,6 +59,38 @@ def test_sde(model_class):
     model.learn(total_timesteps=110)
     model.policy.reset_noise()
     model.policy.actor.get_std()
+
+
+@pytest.mark.parametrize("use_sde", [False, True])
+def test_caps_ppo(use_sde):
+    model = CAPSPPO(
+        "MlpPolicy",
+        make_vec_env("Pendulum-v1", n_envs=2),
+        n_steps=64,
+        batch_size=32,
+        use_sde=use_sde,
+        policy_kwargs=dict(net_arch=[16]),
+        verbose=1,
+    )
+    model.learn(total_timesteps=256)
+
+
+@pytest.mark.parametrize("use_sde", [False, True])
+def test_caps_sac(use_sde):
+    model = CAPSSAC(
+        "MlpPolicy",
+        "Pendulum-v1",
+        learning_starts=100,
+        use_sde=use_sde,
+        policy_kwargs=dict(net_arch=[16]),
+        verbose=1,
+    )
+    model.learn(total_timesteps=200)
+
+
+def test_caps_sac_rejects_n_step():
+    with pytest.raises(AssertionError):
+        CAPSSAC("MlpPolicy", "Pendulum-v1", n_steps=3)
 
 
 def test_qrdqn():

@@ -2,6 +2,22 @@
 
 # Changelog
 
+## Release 2.10.0a0 (WIP)
+
+### Breaking Changes:
+
+### New Features:
+- Added `CAPSPPO` and `CAPSSAC`, PPO and SAC with Conditioning for Action Policy Smoothness, from "Regularizing Action Policies for Smooth Control with Reinforcement Learning" paper, with Dict observation support and a configurable observation perturbation function (@bmabsout)
+
+### Bug Fixes:
+
+### Deprecations:
+
+### Others:
+
+### Documentation:
+- Added documentation for CAPS
+
 ## Release 2.9.2 (2026-10-26)
 
 :::{warning}

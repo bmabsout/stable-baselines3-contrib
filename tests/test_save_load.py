@@ -13,9 +13,9 @@ from stable_baselines3.common.envs import FakeImageEnv, IdentityEnv, IdentityEnv
 from stable_baselines3.common.utils import get_device
 from stable_baselines3.common.vec_env import DummyVecEnv
 
-from sb3_contrib import ARS, QRDQN, TQC, TRPO, CrossQ
+from sb3_contrib import ARS, CAPSPPO, CAPSSAC, QRDQN, TQC, TRPO, CrossQ
 
-MODEL_LIST = [ARS, QRDQN, TQC, TRPO, CrossQ]
+MODEL_LIST = [ARS, QRDQN, TQC, TRPO, CrossQ, CAPSPPO, CAPSSAC]
 
 
 def rand_like(tensor: th.Tensor) -> th.Tensor:
@@ -54,10 +54,10 @@ def test_save_load(tmp_path, model_class):  # noqa: C901
     if model_class in {QRDQN, TQC}:
         policy_kwargs.update(dict(n_quantiles=10))
 
-    if model_class in {QRDQN, TQC, CrossQ}:
+    if model_class in {QRDQN, TQC, CrossQ, CAPSSAC}:
         kwargs = dict(buffer_size=256, train_freq=2)
 
-    if model_class in {TRPO}:
+    if model_class in {TRPO, CAPSPPO}:
         kwargs = dict(n_steps=256)
     # create model
     model = model_class("MlpPolicy", env, verbose=1, policy_kwargs=policy_kwargs, **kwargs)
@@ -287,7 +287,7 @@ def test_save_load_policy(tmp_path, model_class, policy_str):
     if policy_str == "MlpPolicy":
         env = select_env(model_class)
     else:
-        if model_class in [TQC, QRDQN]:
+        if model_class in [TQC, QRDQN, CAPSSAC]:
             # Avoid memory error when using replay buffer
             # Reduce the size of the features
             kwargs = dict(
